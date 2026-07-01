@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>G4MBLER - AI Predictor Engine</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        body {
+            background-color: #121212;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            min-height: 100vh;
+            color: #fff;
+            padding: 20px 10px;
+        }
+
+        /* Kontejner koji simulira telefon na desktopu */
+        .phone-container {
+            width: 100%;
+            max-width: 410px;
+            height: 750px;
+            background: linear-gradient(180deg, #700026 0%, #4a0018 100%);
+            border-radius: 30px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+            border: 4px solid #222;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        @media (max-width: 450px) {
+            .phone-container {
+                border-radius: 0;
+                border: none;
+                height: 100vh;
+                max-height: 100vh;
+            }
+        }
+
+        /* Header sa logoom i Restart dugmetom */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 25px 20px 10px 20px;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logo-icon {
+            width: 24px;
+            height: 24px;
+            background: #fff;
+            color: #700026;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            font-size: 14px;
+            border-radius: 6px;
+            transform: rotate(-10deg);
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.3);
+        }
+
+        .logo-text {
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .btn-restart {
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: #fff;
+            padding: 6px 14px;
+            font-size: 11px;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: all 0.1s ease;
+        }
+
+        .btn-restart:active {
+            transform: scale(0.95);
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        /* Glavni sadržaj aplikacije */
+        .content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-around;
+            padding: 15px;
+            text-align: center;
+        }
+
+        h2 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            letter-spacing: 0.5px;
+        }
+
+        /* Sekcija sa istorijom karata (5 karata) */
+        .history-section {
+            width: 100%;
+        }
+
+        .cards-row {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin: 15px 0;
+            min-height: 85px;
+        }
+
+        .card {
+            width: 60px;
+            height: 85px;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 28px;
+            transition: all 0.2s ease-in-out;
+        }
+
+        .card.empty {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px dashed rgba(255, 255, 255, 0.3);
+            box-shadow: none;
+        }
+
+        .red-suit { color: #e60000; }
+        .black-suit { color: #111; }
+
+        /* Kontrolna dugmad */
+        .controls-row {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            padding: 0 5px;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 13px;
+            cursor: pointer;
+            transition: transform 0.1s, opacity 0.2s;
+            text-transform: uppercase;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn-red {
+            background: #cc0000;
+            color: #fff;
+            padding: 12px 22px;
+            border: 2px solid #ff4d4d;
+        }
+
+        .btn-black {
+            background: #111;
+            color: #fff;
+            padding: 12px 22px;
+            border: 2px solid #333;
+        }
+
+        .btn-generate {
+            background: linear-gradient(180deg, #2ecc71 0%, #27ae60 100%);
+            color: #fff;
+            padding: 16px 20px;
+            font-size: 14px;
+            letter-spacing: 1px;
+            box-shadow: 0 0 15px rgba(46, 204, 113, 0.4);
+            flex: 1;
+            max-width: 140px;
+        }
+
+        /* Sekcija za predviđanje (Dole) */
+        .prediction-section {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 5px;
+        }
+
+        .predicted-card-box {
+            width: 85px;
+            height: 120px;
+            background: #fff;
+            border-radius: 10px;
+            margin: 12px 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 44px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.5);
+            transition: all 0.3s ease;
+        }
+
+        .predicted-card-box.hidden-card {
+            background: linear-gradient(135deg, #2c3e50 0%, #0f171e 100%);
+            border: 2px solid rgba(255,255,255,0.2);
+            color: rgba(255,255,255,0.1);
+            font-size: 28px;
+        }
+
+        .feedback-buttons {
+            display: flex;
+            gap: 15px;
+            width: 100%;
+            justify-content: center;
+        }
+
+        .btn-feedback {
+            background: rgba(0,0,0,0.4);
+            border: 2px solid rgba(255,255,255,0.4);
+            color: #fff;
+            padding: 10px 30px;
+            min-width: 90px;
+        }
+
+        /* PANEL ZA LOGOVANJE REZULTATA */
+        .stats-panel {
+            width: 100%;
+            max-width: 410px;
+            background: #1e1e1e;
+            border: 2px solid #333;
+            border-radius: 15px;
+            margin-top: 20px;
+            padding: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+        }
+
+        .stats-header {
+            border-bottom: 1px solid #333;
+            padding-bottom: 5px;
+            margin-bottom: 10px;
+        }
+
+        .stats-panel h3 {
+            font-size: 14px;
+            color: #2ecc71;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stats-list {
+            max-height: 150px;
+            overflow-y: auto;
+            font-size: 13px;
+            list-style: none;
+        }
+
+        .stats-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px solid #262626;
+        }
+
+        .combination-dots {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+        .dot.red { background-color: #ff4d4d; }
+        .dot.black { background-color: #333; border: 1px solid #555; }
+
+        .shuffling {
+            animation: pulse 0.15s infinite alternate;
+        }
+
+        @keyframes pulse {
+            from { transform: scale(1); }
+            to { transform: scale(1.05); opacity: 0.7; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- GLAVNI EKRAN APLIKACIJE -->
+    <div class="phone-container">
+
+        <div class="header">
+            <div class="logo-area">
+                <div class="logo-icon">🎲</div>
+                <div class="logo-text">G4MBLER</div>
+            </div>
+            <button class="btn-restart" onclick="clearActiveCards()">Restart</button>
+        </div>
+
+        <div class="content">
+            
+            <!-- Istorija (5 karata) -->
+            <div class="history-section">
+                <h2>Fill card from slot history</h2>
+                <div class="cards-row" id="history-row">
+                    <!-- Dinamički prikaz karata -->
+                </div>
+            </div>
+
+            <!-- Kontrole -->
+            <div class="controls-row">
+                <button class="btn btn-red" onclick="addCard('red')">Red</button>
+                <button class="btn btn-generate" onclick="generatePrediction()">Generate</button>
+                <button class="btn btn-black" onclick="addCard('black')">Black</button>
+            </div>
+
+            <!-- Predikcija -->
+            <div class="prediction-section">
+                <h2>Did app guessed correctly?</h2>
+                
+                <div class="predicted-card-box hidden-card" id="predicted-card">
+                    ?
+                </div>
+
+                <div class="feedback-buttons">
+                    <button class="btn btn-feedback" onclick="handleFeedback('YES')">YES</button>
+                    <button class="btn btn-feedback" onclick="handleFeedback('NO')">NO</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- PANEL SA STATISTIKOM -->
+    <div class="stats-panel">
+        <div class="stats-header">
+            <h3>Baza Ishoda Šablona (AI Memorija)</h3>
+        </div>
+        <ul class="stats-list" id="stats-list">
+            <li style="color: #aaa; font-style: italic; font-size: 12px;">Čeka se unos prvih ishoda za treniranje inteligencije...</li>
+        </ul>
+    </div>
+
+    <script>
+        let cardHistory = []; 
+        let combinationDatabase = JSON.parse(localStorage.getItem('g4mbler_ai_database')) || {}; 
+        
+        let lastPrediction = null; 
+        let lastPatternKey = ""; 
+        
+        const suits = {
+            red: ['♦', '♥'],
+            black: ['♠', '♣']
+        };
+
+        renderHistory();
+        renderStats();
+
+        function clearActiveCards() {
+            cardHistory = [];
+            renderHistory();
+            
+            const predictedCard = document.getElementById('predicted-card');
+            predictedCard.innerText = "?";
+            predictedCard.className = "predicted-card-box hidden-card";
+            lastPrediction = null;
+        }
+
+        // NOVO: Ručni unos puni slobodna mesta redom s leva na desno bez pomeranja (shifta) starih karata
+        function addCard(color) {
+            if (cardHistory.length >= 5) {
+                return; // Ako ima 5 karata, ručni unos se blokira dok YES/NO ne napravi shift
+            }
+            
+            const suitArray = suits[color];
+            const randomSuit = suitArray[Math.floor(Math.random() * suitArray.length)];
+            
+            // Samo dodaje kartu na kraj niza (popunjava sledeće prazno mesto s leva na desno)
+            cardHistory.push({ color: color, suit: randomSuit }); 
+            
+            renderHistory();
+        }
+
+        // Prikaz karata na ekranu
+        function renderHistory() {
+            const historyRow = document.getElementById('history-row');
+            historyRow.innerHTML = '';
+
+            // Prvo crtamo unete karte onim redosledom kako su kliknute
+            for (let i = 0; i < cardHistory.length; i++) {
+                const cardData = cardHistory[i];
+                const cardClass = cardData.color === 'red' ? 'red-suit' : 'black-suit';
+                historyRow.innerHTML += `<div class="card ${cardClass}">${cardData.suit}</div>`;
+            }
+
+            // Preostala prazna mesta crtamo desno od njih
+            const emptySlotsCount = 5 - cardHistory.length;
+            for (let i = 0; i < emptySlotsCount; i++) {
+                historyRow.innerHTML += `<div class="card empty"></div>`;
+            }
+        }
+
+        function generatePrediction() {
+            if (cardHistory.length === 0) {
+                alert("Unesite bar jednu kartu u istoriju!");
+                return;
+            }
+
+            const predictedCard = document.getElementById('predicted-card');
+            predictedCard.className = "predicted-card-box hidden-card shuffling";
+            predictedCard.innerText = "⏳";
+
+            lastPatternKey = cardHistory.map(c => c.color).join(',');
+
+            setTimeout(() => {
+                let bestColor = '';
+
+                if (combinationDatabase[lastPatternKey]) {
+                    const stats = combinationDatabase[lastPatternKey];
+                    if (stats.red > stats.black) {
+                        bestColor = 'red';
+                    } else if (stats.black > stats.red) {
+                        bestColor = 'black';
+                    } else {
+                        bestColor = Math.random() > 0.5 ? 'red' : 'black';
+                    }
+                } else {
+                    bestColor = Math.random() > 0.5 ? 'red' : 'black';
+                }
+
+                const suitArray = suits[bestColor];
+                const finalSuit = suitArray[Math.floor(Math.random() * suitArray.length)];
+
+                lastPrediction = { color: bestColor, suit: finalSuit };
+
+                predictedCard.innerText = finalSuit;
+                predictedCard.className = `predicted-card-box ${bestColor === 'red' ? 'red-suit' : 'black-suit'}`;
+            }, 1200);
+        }
+
+        // NOVO: Pomeranje (Shift) se dešava SAMO ovde kada klikneš YES ili NO
+        function handleFeedback(answer) {
+            const predictedCard = document.getElementById('predicted-card');
+            
+            if (!lastPrediction || predictedCard.innerText === "?" || predictedCard.innerText === "⏳") {
+                return;
+            }
+
+            let realOutcomeColor = lastPrediction.color;
+            let realOutcomeSuit = lastPrediction.suit;
+
+            if (answer === 'NO') {
+                realOutcomeColor = lastPrediction.color === 'red' ? 'black' : 'red';
+                const suitArray = suits[realOutcomeColor];
+                realOutcomeSuit = suitArray[Math.floor(Math.random() * suitArray.length)];
+            }
+
+            if (!combinationDatabase[lastPatternKey]) {
+                combinationDatabase[lastPatternKey] = { red: 0, black: 0 };
+            }
+            combinationDatabase[lastPatternKey][realOutcomeColor]++;
+            localStorage.setItem('g4mbler_ai_database', JSON.stringify(combinationDatabase));
+
+            // Ovde karta uleće skroz levo (indeks 0) i gura ostale udesno
+            cardHistory.unshift({ color: realOutcomeColor, suit: realOutcomeSuit }); 
+            
+            // Peta karta ispada napolje sa desne strane niza
+            if (cardHistory.length > 5) {
+                cardHistory.pop(); 
+            }
+
+            renderHistory();
+            renderStats();
+
+            predictedCard.innerText = "?";
+            predictedCard.className = "predicted-card-box hidden-card";
+            lastPrediction = null;
+        }
+
+        function renderStats() {
+            const statsList = document.getElementById('stats-list');
+            statsList.innerHTML = '';
+
+            const keys = Object.keys(combinationDatabase);
+            if (keys.length === 0) {
+                statsList.innerHTML = `<li style="color: #aaa; font-style: italic; font-size: 12px;">Čeka se unos prvih ishoda...</li>`;
+                return;
+            }
+
+            keys.forEach(key => {
+                const colors = key.split(',');
+                let dotsHtml = '<div class="combination-dots">';
+                colors.forEach(col => {
+                    dotsHtml += `<span class="dot ${col}"></span>`;
+                });
+                dotsHtml += '</div>';
+
+                const stats = combinationDatabase[key];
+                statsList.innerHTML += `
+                    <li class="stats-item">
+                        ${dotsHtml}
+                        <span style="font-weight:bold; color:#2ecc71;">Stvarni Ishodi -> Crvena: ${stats.red}x | Crna: ${stats.black}x</span>
+                    </li>
+                `;
+            });
+        }
+    </script>
+</body>
+</html>
